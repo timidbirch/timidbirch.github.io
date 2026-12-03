@@ -1,0 +1,12 @@
+---
+import NoteDetail from '~/components/notes/NoteDetail.astro'
+import { getAllNotes } from '~/lib/data'
+
+export async function getStaticPaths() {
+  return (await getAllNotes()).map((note) => ({ params: { id: note.id }, props: { note } }))
+}
+
+const { note } = Astro.props
+---
+
+<NoteDetail {note} en />

@@ -1,0 +1,45 @@
+---
+import Layout from '~/layouts/Layout.astro'
+import EssayList from './EssayList.astro'
+import { getEssaysInColumn } from '~/lib/data'
+import { getEssayColumn, type EssayColumnId } from '~/lib/essay-columns'
+import '~/styles/essays.css'
+
+interface Props {
+  columnId: EssayColumnId
+  en?: boolean
+}
+
+const { columnId, en = false } = Astro.props
+const prefix = en ? '/en' : ''
+const column = getEssayColumn(columnId)
+const essays = await getEssaysInColumn(columnId)
+const title = en ? column.nameEn : column.name
+const description = en ? column.descriptionEn : column.description
+---
+
+<Layout {title} {description}>
+  <section class="essays-column">
+    <header class="essays-header">
+      <a class="essay-back" href={prefix + '/essays'}>{en ? '← All essays' : '← 全部随笔'}</a>
+      <p class="essays-kicker">{en ? 'Column' : '专栏'}</p>
+      <h1 class="paper-title">{title}</h1>
+      <p class="essays-intro">{description}</p>
+      <div class="essays-header-meta">
+        <span>{column.period}</span>
+        <span>
+          {essays.length}
+          {en ? (essays.length === 1 ? 'essay' : 'essays') : '篇随笔'}
+        </span>
+      </div>
+    </header>
+
+    <section class="essays-section" aria-labelledby="column-essays-title">
+      <div class="essays-section-heading">
+        <h2 id="column-essays-title">{en ? 'Essays in this column' : '专栏随笔'}</h2>
+        <span>{en ? 'Chronological' : '按时间'}</span>
+      </div>
+      <EssayList {essays} {en} />
+    </section>
+  </section>
+</Layout>

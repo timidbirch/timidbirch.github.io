@@ -1,0 +1,12 @@
+---
+import NotesColumn from '~/components/notes/NotesColumn.astro'
+import { NOTE_COLUMNS } from '~/lib/note-columns'
+
+export async function getStaticPaths() {
+  return NOTE_COLUMNS.map((column) => ({ params: { column: column.id }, props: { columnId: column.id } }))
+}
+
+const { columnId } = Astro.props
+---
+
+<NotesColumn {columnId} en />

@@ -14,7 +14,9 @@ const year = new Intl.DateTimeFormat('en', { year: 'numeric', timeZone: 'Asia/Ho
       {ANALYTICS_CONFIG.vercount?.enabled && <ViewCounts {en} />}
     </div>
     <div>
-      <h2>{en ? 'Explore' : '浏览'}</h2><a href={prefix + '/blog'}>{en ? 'Posts' : '文章'}</a>
+      <h2>{en ? 'Explore' : '浏览'}</h2><a href={prefix + '/blog'}>{en ? 'Posts' : '文章'}</a><a href={prefix + '/notes'}
+        >{en ? 'Notes' : '手记'}</a
+      ><a href={prefix + '/essays'}>{en ? 'Essays' : '随笔'}</a>
     </div>
     <div>
       <h2>{en ? 'About' : '关于'}</h2><a href={prefix + '/about'}>{en ? 'About me' : '关于我'}</a><a href={prefix + '/projects'}

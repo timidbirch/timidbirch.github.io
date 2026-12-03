@@ -1,0 +1,54 @@
+---
+import type { CollectionEntry } from 'astro:content'
+import { getNoteColumn } from '~/lib/note-columns'
+
+interface Props {
+  notes: CollectionEntry<'notes'>[]
+  en?: boolean
+}
+
+const { notes, en = false } = Astro.props
+const prefix = en ? '/en' : ''
+const locale = en ? 'en-GB' : 'zh-CN'
+const month = new Intl.DateTimeFormat(locale, { month: 'short', timeZone: 'UTC' })
+const day = new Intl.DateTimeFormat(locale, { day: '2-digit', timeZone: 'UTC' })
+const weekday = new Intl.DateTimeFormat(locale, { weekday: 'short', timeZone: 'UTC' })
+---
+
+{
+  notes.length ? (
+    <div class="note-list">
+      {notes.map((note) => {
+        const data = note.data
+        const column = getNoteColumn(data.column)
+        const title = en ? (data.titleEn ?? data.title) : data.title
+        const summary = en ? (data.summaryEn ?? data.summary) : data.summary
+        return (
+          <a class="note-row" href={`${prefix}/notes/${note.id}`}>
+            <time class="note-date" datetime={data.pubDate.toISOString()}>
+              <strong>{day.format(data.pubDate)}</strong>
+              <span>{month.format(data.pubDate)}</span>
+              <span>{weekday.format(data.pubDate)}</span>
+            </time>
+            <div class="note-row-body">
+              <div class="note-row-meta">
+                <span class="column">{en ? column.nameEn : column.name}</span>
+                {data.mood && <span>{data.mood}</span>}
+                {data.weather && <span>{data.weather}</span>}
+                {data.location && <span>{data.location}</span>}
+              </div>
+              <h3 lang={data.language === 'zh' ? 'zh-CN' : 'en'}>{title}</h3>
+              <p lang={data.language === 'zh' ? 'zh-CN' : 'en'}>{summary}</p>
+              <div class="note-row-footer">
+                <span>{en ? 'Note' : '手记'}</span>
+                <span class="read">{en ? 'Read note →' : '阅读手记 →'}</span>
+              </div>
+            </div>
+          </a>
+        )
+      })}
+    </div>
+  ) : (
+    <p class="note-empty">{en ? 'No notes in this column yet.' : '这个专栏还没有手记。'}</p>
+  )
+}

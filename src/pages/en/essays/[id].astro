@@ -1,0 +1,12 @@
+---
+import EssayDetail from '~/components/essays/EssayDetail.astro'
+import { getAllEssays } from '~/lib/data'
+
+export async function getStaticPaths() {
+  return (await getAllEssays()).map((essay) => ({ params: { id: essay.id }, props: { essay } }))
+}
+
+const { essay } = Astro.props
+---
+
+<EssayDetail {essay} en />

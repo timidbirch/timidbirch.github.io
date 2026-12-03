@@ -1,0 +1,52 @@
+---
+import type { CollectionEntry } from 'astro:content'
+import { essayReadingMinutes } from '~/lib/data'
+import { getEssayColumn } from '~/lib/essay-columns'
+
+interface Props {
+  essays: CollectionEntry<'essays'>[]
+  en?: boolean
+}
+
+const { essays, en = false } = Astro.props
+const prefix = en ? '/en' : ''
+---
+
+{
+  essays.length ? (
+    <div class="essay-list">
+      {essays.map((essay) => {
+        const data = essay.data
+        const column = getEssayColumn(data.column)
+        const title = en ? (data.titleEn ?? data.title) : data.title
+        const summary = en ? (data.summaryEn ?? data.summary) : data.summary
+        return (
+          <a class="essay-row" href={`${prefix}/essays/${essay.id}`}>
+            <time class="essay-date" datetime={data.pubDate.toISOString()}>
+              <strong>{data.pubDate.getUTCFullYear()}</strong>
+              <span>
+                {String(data.pubDate.getUTCMonth() + 1).padStart(2, '0')}.{String(data.pubDate.getUTCDate()).padStart(2, '0')}
+              </span>
+            </time>
+            <div class="essay-row-body">
+              <div class="essay-row-meta">
+                <span class="column">{en ? column.nameEn : column.name}</span>
+                <span>
+                  {essayReadingMinutes(essay)} {en ? 'min read' : '分钟'}
+                </span>
+              </div>
+              <h3 lang={data.language === 'zh' ? 'zh-CN' : 'en'}>{title}</h3>
+              <p lang={data.language === 'zh' ? 'zh-CN' : 'en'}>{summary}</p>
+              <div class="essay-row-footer">
+                <span>{en ? 'Essay' : '随笔'}</span>
+                <span class="read">{en ? 'Read essay →' : '阅读随笔 →'}</span>
+              </div>
+            </div>
+          </a>
+        )
+      })}
+    </div>
+  ) : (
+    <p class="essay-empty">{en ? 'No essays in this column yet.' : '这个专栏还没有随笔。'}</p>
+  )
+}

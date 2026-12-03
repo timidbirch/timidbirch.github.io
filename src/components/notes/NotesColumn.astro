@@ -1,0 +1,45 @@
+---
+import Layout from '~/layouts/Layout.astro'
+import NoteList from './NoteList.astro'
+import { getNotesInColumn } from '~/lib/data'
+import { getNoteColumn, type NoteColumnId } from '~/lib/note-columns'
+import '~/styles/notes.css'
+
+interface Props {
+  columnId: NoteColumnId
+  en?: boolean
+}
+
+const { columnId, en = false } = Astro.props
+const prefix = en ? '/en' : ''
+const column = getNoteColumn(columnId)
+const notes = await getNotesInColumn(columnId)
+const title = en ? column.nameEn : column.name
+const description = en ? column.descriptionEn : column.description
+---
+
+<Layout {title} {description}>
+  <section class="notes-column">
+    <header class="notes-header">
+      <a class="note-back" href={prefix + '/notes'}>{en ? '← All notes' : '← 全部手记'}</a>
+      <p class="notes-kicker">{en ? 'Column' : '专栏'}</p>
+      <h1 class="paper-title">{title}</h1>
+      <p class="notes-intro">{description}</p>
+      <div class="notes-header-meta">
+        <span>{column.period}</span>
+        <span>
+          {notes.length}
+          {en ? (notes.length === 1 ? 'note' : 'notes') : '篇手记'}
+        </span>
+      </div>
+    </header>
+
+    <section class="notes-section" aria-labelledby="column-notes-title">
+      <div class="notes-section-heading">
+        <h2 id="column-notes-title">{en ? 'Notes in this column' : '专栏手记'}</h2>
+        <span class="notes-kicker">{en ? 'Chronological' : '按时间'}</span>
+      </div>
+      <NoteList {notes} {en} />
+    </section>
+  </section>
+</Layout>

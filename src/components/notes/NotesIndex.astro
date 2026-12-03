@@ -1,0 +1,62 @@
+---
+import Layout from '~/layouts/Layout.astro'
+import NoteList from './NoteList.astro'
+import { getAllNotes } from '~/lib/data'
+import { NOTE_COLUMNS } from '~/lib/note-columns'
+import '~/styles/notes.css'
+
+interface Props {
+  en?: boolean
+}
+
+const { en = false } = Astro.props
+const prefix = en ? '/en' : ''
+const notes = await getAllNotes()
+const title = en ? 'Notes' : '手记'
+const description = en ? 'Short notes on courses, city life, and what I’m learning.' : '比文章更短、更即时的记录：课程、城市、阅读与生活。'
+const count = (columnId: string) => notes.filter((note) => note.data.column === columnId).length
+---
+
+<Layout {title} {description}>
+  <section class="notes-index">
+    <header class="notes-header">
+      <p class="notes-kicker">{en ? 'Field notes' : 'Notes'}</p>
+      <h1 class="paper-title">{title}</h1>
+      <p class="notes-intro">{description}</p>
+    </header>
+
+    <section class="notes-section" id="notes-columns" aria-labelledby="notes-columns-title">
+      <div class="notes-section-heading">
+        <h2 id="notes-columns-title">{en ? 'Columns' : '专栏'}</h2>
+        <span class="notes-kicker">{String(NOTE_COLUMNS.length).padStart(2, '0')}</span>
+      </div>
+      <div class="notes-grid">
+        {
+          NOTE_COLUMNS.map((column, index) => (
+            <a class="note-column-card" href={`${prefix}/notes/column/${column.id}`}>
+              <span class="note-column-index" aria-hidden="true">
+                {String(index + 1).padStart(2, '0')}
+              </span>
+              <div>
+                <h3>{en ? column.nameEn : column.name}</h3>
+                <p>{en ? column.descriptionEn : column.description}</p>
+                <small>
+                  {column.period} · {count(column.id)} {en ? (count(column.id) === 1 ? 'note' : 'notes') : '篇手记'}
+                </small>
+              </div>
+              <span aria-hidden="true">↗</span>
+            </a>
+          ))
+        }
+      </div>
+    </section>
+
+    <section class="notes-section" aria-labelledby="notes-recent-title">
+      <div class="notes-section-heading">
+        <h2 id="notes-recent-title">{en ? 'Recent notes' : '最近手记'}</h2>
+        <span class="notes-kicker">{en ? 'Chronological' : '按时间'}</span>
+      </div>
+      <NoteList {notes} {en} />
+    </section>
+  </section>
+</Layout>

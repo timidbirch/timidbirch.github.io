@@ -2,12 +2,18 @@
 import { SITE } from '~/config'
 import Avatar from './Avatar.astro'
 import Layout from '~/layouts/Layout.astro'
-import { getAllPosts, getAllProjects } from '~/lib/data'
+import { getAllEssays, getAllNotes, getAllPosts, getAllProjects } from '~/lib/data'
 import { getBlogCategory } from '~/lib/blog-categories'
+import { getNoteColumn } from '~/lib/note-columns'
+import { getEssayColumn } from '~/lib/essay-columns'
 import '~/styles/space-home.css'
 const { en = false } = Astro.props
 const prefix = en ? '/en' : ''
-const [posts, projects] = await Promise.all([getAllPosts(), getAllProjects()])
+const [posts, projects, notes, essays] = await Promise.all([getAllPosts(), getAllProjects(), getAllNotes(), getAllEssays()])
+const [latestNote] = notes
+const latestNoteColumn = latestNote ? getNoteColumn(latestNote.data.column) : undefined
+const [latestEssay] = essays
+const latestEssayColumn = latestEssay ? getEssayColumn(latestEssay.data.column) : undefined
 const featured = ['holdem', 'ragfuzz', 'ncc-bus'].flatMap((id) => projects.filter((project) => project.id === id))
 const [latest, ...otherPosts] = posts.slice(0, 5)
 const date = new Intl.DateTimeFormat(en ? 'en-GB' : 'zh-CN', { month: 'short', day: 'numeric', timeZone: 'UTC' })
@@ -103,6 +109,46 @@ const socials = [
           <p>{en ? 'Have something to share? Write to me.' : '有想交流的事，欢迎写信。'}</p>
           <a class="text-link" href="mailto:1146816430@qq.com">{en ? 'Send a letter' : '给我写信'} ↗</a>
         </section>
+        {
+          latestNote && latestNoteColumn && (
+            <section class="home-note" aria-labelledby="home-note-title">
+              <div class="home-section-heading">
+                <h2 id="home-note-title">{en ? 'Notes' : '手记'}</h2>
+                <a href={prefix + '/notes'}>{en ? 'All notes' : '全部手记'} ↗</a>
+              </div>
+              <a class="home-note-link" href={`${prefix}/notes/${latestNote.id}`}>
+                <span>
+                  {en ? latestNoteColumn.nameEn : latestNoteColumn.name} ·{' '}
+                  <time datetime={latestNote.data.pubDate.toISOString()}>{date.format(latestNote.data.pubDate)}</time>
+                </span>
+                <h3 lang={latestNote.data.language === 'zh' ? 'zh-CN' : 'en'}>
+                  {en ? (latestNote.data.titleEn ?? latestNote.data.title) : latestNote.data.title}
+                </h3>
+                <p>{en ? (latestNote.data.summaryEn ?? latestNote.data.summary) : latestNote.data.summary}</p>
+              </a>
+            </section>
+          )
+        }
+        {
+          latestEssay && latestEssayColumn && (
+            <section class="home-essay" aria-labelledby="home-essay-title">
+              <div class="home-section-heading">
+                <h2 id="home-essay-title">{en ? 'Essays' : '随笔'}</h2>
+                <a href={prefix + '/essays'}>{en ? 'All essays' : '全部随笔'} ↗</a>
+              </div>
+              <a class="home-note-link" href={`${prefix}/essays/${latestEssay.id}`}>
+                <span>
+                  {en ? latestEssayColumn.nameEn : latestEssayColumn.name} ·{' '}
+                  <time datetime={latestEssay.data.pubDate.toISOString()}>{date.format(latestEssay.data.pubDate)}</time>
+                </span>
+                <h3 lang={latestEssay.data.language === 'zh' ? 'zh-CN' : 'en'}>
+                  {en ? (latestEssay.data.titleEn ?? latestEssay.data.title) : latestEssay.data.title}
+                </h3>
+                <p>{en ? (latestEssay.data.summaryEn ?? latestEssay.data.summary) : latestEssay.data.summary}</p>
+              </a>
+            </section>
+          )
+        }
       </aside>
     </div>
 

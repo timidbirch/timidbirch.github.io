@@ -1,0 +1,97 @@
+---
+import { render, type CollectionEntry } from 'astro:content'
+import Layout from '~/layouts/Layout.astro'
+import Prose from '~/components/posts/base/Prose.astro'
+import { essayReadingMinutes, getEssaysInColumn } from '~/lib/data'
+import { getEssayColumn } from '~/lib/essay-columns'
+import '~/styles/essays.css'
+
+interface Props {
+  essay: CollectionEntry<'essays'>
+  en?: boolean
+}
+
+const { essay, en = false } = Astro.props
+const { Content, headings } = await render(essay)
+const data = essay.data
+const prefix = en ? '/en' : ''
+const column = getEssayColumn(data.column)
+const columnName = en ? column.nameEn : column.name
+const title = en ? (data.titleEn ?? data.title) : data.title
+const summary = en ? (data.summaryEn ?? data.summary) : data.summary
+const language = data.language === 'zh' ? 'zh-CN' : 'en'
+const essays = await getEssaysInColumn(data.column)
+const index = essays.findIndex((item) => item.id === essay.id)
+const newer = essays[index - 1]
+const older = essays[index + 1]
+const date = data.pubDate.toISOString().slice(0, 10)
+const minutes = essayReadingMinutes(essay)
+const toc = headings.filter((heading) => heading.depth === 2)
+const essayTitle = (item: typeof essay) => (en ? (item.data.titleEn ?? item.data.title) : item.data.title)
+---
+
+<Layout {title} description={summary}>
+  <article class="essay-article" lang={language}>
+    <a class="essay-back" href={`${prefix}/essays/column/${column.id}`}>← {columnName}</a>
+
+    <header class="essay-header">
+      <h1>{title}</h1>
+      <div class="essay-meta">
+        <time datetime={data.pubDate.toISOString()}>{date}</time>
+        <a href={`${prefix}/essays/column/${column.id}`}>{columnName}</a>
+        <span>
+          {minutes}
+          {en ? 'min read' : '分钟'}
+        </span>
+        {en && data.language === 'zh' && <span>{'Written in Chinese'}</span>}
+        {data.tags.map((tag) => <span>{tag}</span>)}
+      </div>
+      <p class="essay-summary" lang={language}>{summary}</p>
+    </header>
+
+    {
+      toc.length > 0 && (
+        <details class="essay-toc" open>
+          <summary>{en ? 'Contents' : '目录'}</summary>
+          <ol>
+            {toc.map((heading) => (
+              <li>
+                <a href={`#${encodeURIComponent(heading.slug)}`}>{heading.text.replace(new RegExp(`h${heading.depth}$`), '')}</a>
+              </li>
+            ))}
+          </ol>
+        </details>
+      )
+    }
+
+    <div class="essay-body">
+      <Prose>
+        <Content />
+      </Prose>
+    </div>
+
+    <footer class="essay-footer">
+      <span>
+        {en ? 'Written' : '写于'}
+        {date} · {columnName} · {minutes}
+        {en ? 'min read' : '分钟'}
+      </span>
+      <div class="essay-neighbors">
+        {
+          newer && (
+            <a href={`${prefix}/essays/${newer.id}`}>
+              ← {en ? 'Newer' : '更新'}：{essayTitle(newer)}
+            </a>
+          )
+        }
+        {
+          older && (
+            <a href={`${prefix}/essays/${older.id}`}>
+              {en ? 'Older' : '更早'}：{essayTitle(older)} →
+            </a>
+          )
+        }
+      </div>
+    </footer>
+  </article>
+</Layout>

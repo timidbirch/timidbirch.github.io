@@ -3,13 +3,28 @@ import { SITE } from '~/config'
 import Avatar from '~/components/space/Avatar.astro'
 import ThemeToggle from '~/components/theme/ThemeToggle'
 import { BLOG_CATEGORIES } from '~/lib/blog-categories'
+import { NOTE_COLUMNS } from '~/lib/note-columns'
+import { ESSAY_COLUMNS } from '~/lib/essay-columns'
+import { getAllNotes } from '~/lib/data'
 
 const path = Astro.url.pathname.replace(/\/$/, '') || '/'
 const en = path === '/en' || path.startsWith('/en/')
 const prefix = en ? '/en' : ''
 const home = prefix || '/'
 const localizedPath = path.replace(/^\/posts(?=\/|$)/, '/blog')
-const mirrored = /^\/(?:blog|projects|experience|about)(?:\/|$)/.test(localizedPath)
+const mirrored = /^\/(?:blog|notes|essays|projects|experience|about)(?:\/|$)/.test(localizedPath)
+const allNotes = await getAllNotes()
+const noteDate = (value: Date) => value.toISOString().slice(5, 10)
+const noteMatch = path.match(/^\/(?:en\/)?notes\/([^/]+)$/)
+const currentNote = noteMatch ? allNotes.find((note) => note.id === noteMatch[1]) : undefined
+const currentNoteColumn =
+  currentNote?.data.column ??
+  NOTE_COLUMNS.find((column) => path.startsWith(`${prefix}/notes/column/${column.id}`))?.id ??
+  NOTE_COLUMNS[0]?.id
+const notesByColumn = NOTE_COLUMNS.map((column) => ({
+  ...column,
+  notes: allNotes.filter((note) => note.data.column === column.id).slice(0, 5),
+}))
 const languageHref = en ? path.replace(/^\/en(?=\/|$)/, '') || '/' : mirrored ? `/en${localizedPath}` : '/en'
 const moreLinks = [
   { path: '/projects', title: en ? 'Projects' : '项目', desc: en ? 'Research and things I’ve built' : '研究与作品' },
@@ -37,6 +52,30 @@ const moreCurrent = moreLinks.some((link) => link.path !== '/projects' && curren
           hidden><span class="icon-[ri--arrow-down-s-line]" aria-hidden="true"></span></button
         >
       </div>
+      <div class="space-nav-group" data-nav-group="notes">
+        <a href={prefix + '/notes'} aria-current={current(prefix + '/notes')} data-astro-prefetch="hover">{en ? 'Notes' : '手记'}</a>
+        <button
+          type="button"
+          class="space-nav-disclosure"
+          data-nav-trigger="notes"
+          aria-label={en ? 'Note columns' : '手记专栏'}
+          aria-expanded="false"
+          aria-controls="site-nav-notes"
+          hidden><span class="icon-[ri--arrow-down-s-line]" aria-hidden="true"></span></button
+        >
+      </div>
+      <div class="space-nav-group" data-nav-group="essays">
+        <a href={prefix + '/essays'} aria-current={current(prefix + '/essays')} data-astro-prefetch="hover">{en ? 'Essays' : '随笔'}</a>
+        <button
+          type="button"
+          class="space-nav-disclosure"
+          data-nav-trigger="essays"
+          aria-label={en ? 'Essay columns' : '随笔专栏'}
+          aria-expanded="false"
+          aria-controls="site-nav-essays"
+          hidden><span class="icon-[ri--arrow-down-s-line]" aria-hidden="true"></span></button
+        >
+      </div>
       <a href={prefix + '/projects'} aria-current={current(prefix + '/projects')} data-astro-prefetch="hover">{en ? 'Projects' : '项目'}</a>
       <div class="space-nav-group" data-nav-group="more">
         <button
@@ -55,6 +94,62 @@ const moreCurrent = moreLinks.some((link) => link.path !== '/projects' && curren
             BLOG_CATEGORIES.map((category) => (
               <a href={`${prefix}/blog/category/${category.id}`} aria-current={current(`${prefix}/blog/category/${category.id}`)}>
                 {en ? category.nameEn : category.name}
+              </a>
+            ))
+          }
+        </div>
+        <div class="space-dropdown-content" id="site-nav-notes" data-nav-content="notes" inert>
+          <div class="notes-menu">
+            <div class="notes-menu-categories">
+              <p class="notes-menu-eyebrow">{en ? 'Columns' : '专栏'}</p>
+              {
+                notesByColumn.map((column) => (
+                  <a
+                    class="notes-menu-category"
+                    href={`${prefix}/notes/column/${column.id}`}
+                    data-notes-category={column.id}
+                    data-active={column.id === currentNoteColumn ? '' : undefined}
+                    aria-current={current(`${prefix}/notes/column/${column.id}`)}
+                  >
+                    <span class="notes-menu-dot" aria-hidden="true" />
+                    {en ? column.nameEn : column.name}
+                  </a>
+                ))
+              }
+            </div>
+            <div class="notes-menu-notes">
+              <p class="notes-menu-eyebrow">{en ? 'Recent notes' : '近期手记'}</p>
+              {
+                notesByColumn.map((column) => (
+                  <div class="notes-menu-group" data-notes-group={column.id} data-active={column.id === currentNoteColumn ? '' : undefined}>
+                    {column.notes.length ? (
+                      column.notes.map((note) => (
+                        <a class="notes-menu-note" href={`${prefix}/notes/${note.id}`}>
+                          <time datetime={note.data.pubDate.toISOString()}>{noteDate(note.data.pubDate)}</time>
+                          <span lang={note.data.language === 'zh' ? 'zh-CN' : 'en'}>
+                            {en ? (note.data.titleEn ?? note.data.title) : note.data.title}
+                          </span>
+                        </a>
+                      ))
+                    ) : (
+                      <p class="notes-menu-empty">{en ? 'No notes yet.' : '这个专栏还没有手记。'}</p>
+                    )}
+                  </div>
+                ))
+              }
+            </div>
+          </div>
+          <div class="notes-menu-footer">
+            <a href={prefix + '/notes'}>{en ? 'All notes →' : '查看全部手记 →'}</a>
+            <a href={prefix + '/notes#notes-columns'}>{en ? 'All columns →' : '全部专栏 →'}</a>
+          </div>
+        </div>
+        <div class="space-dropdown-content" id="site-nav-essays" data-nav-content="essays" inert>
+          {
+            ESSAY_COLUMNS.map((column) => (
+              <a href={`${prefix}/essays/column/${column.id}`} aria-current={current(`${prefix}/essays/column/${column.id}`)}>
+                {en ? column.nameEn : column.name}
+                <small>{en ? column.descriptionEn : column.description}</small>
               </a>
             ))
           }
@@ -97,11 +192,9 @@ const moreCurrent = moreLinks.some((link) => link.path !== '/projects' && curren
       const triggerFor = (name?: string) => triggers.find((trigger) => trigger.dataset.navTrigger === name)
       let active: string | undefined
 
-      const layout = (name: string, instant: boolean) => {
-        const content = contentFor(name)
-        const trigger = triggerFor(name)
-        if (!content || !trigger || !inner) return
-
+      const fitPanel = () => {
+        const content = contentFor(active)
+        if (!content) return
         const styles = getComputedStyle(panel)
         const chrome =
           parseFloat(styles.paddingTop) +
@@ -110,11 +203,20 @@ const moreCurrent = moreLinks.some((link) => link.path !== '/projects' && curren
           parseFloat(styles.borderBottomWidth)
         const boxExtra = styles.boxSizing === 'border-box' ? chrome : 0
         panel.style.height = `${Math.ceil(content.getBoundingClientRect().height + boxExtra)}px`
+      }
+
+      const layout = (name: string, instant: boolean) => {
+        const content = contentFor(name)
+        const trigger = triggerFor(name)
+        if (!content || !trigger || !inner) return
 
         const innerRect = inner.getBoundingClientRect()
+        const targetWidth = Math.min(name === 'notes' ? 560 : 340, innerRect.width - 16)
+        panel.style.width = `${Math.round(targetWidth)}px`
+
         const anchor = trigger.closest<HTMLElement>('[data-nav-group]') ?? trigger
         const anchorRect = anchor.getBoundingClientRect()
-        const panelWidth = panel.getBoundingClientRect().width || Math.min(340, innerRect.width - 16)
+        const panelWidth = panel.getBoundingClientRect().width || targetWidth
         const center = anchorRect.left + anchorRect.width / 2 - innerRect.left
         const maxLeft = Math.max(8, innerRect.width - panelWidth - 8)
         const left = Math.min(Math.max(8, center - panelWidth / 2), maxLeft)
@@ -123,6 +225,7 @@ const moreCurrent = moreLinks.some((link) => link.path !== '/projects' && curren
         panel.style.left = `${Math.round(left)}px`
         panel.style.right = 'auto'
         panel.style.transformOrigin = `${Math.round(origin)}px 0`
+        fitPanel()
 
         if (instant) {
           panel.setAttribute('data-instant', '')
@@ -163,6 +266,26 @@ const moreCurrent = moreLinks.some((link) => link.path !== '/projects' && curren
           content.toggleAttribute('data-active', selected)
         }
       }
+      const notesContent = contentFor('notes')
+      if (notesContent) {
+        const categories = Array.from(notesContent.querySelectorAll<HTMLElement>('[data-notes-category]'))
+        const groups = Array.from(notesContent.querySelectorAll<HTMLElement>('[data-notes-group]'))
+        const select = (id: string) => {
+          for (const category of categories) category.toggleAttribute('data-active', category.dataset.notesCategory === id)
+          for (const group of groups) group.toggleAttribute('data-active', group.dataset.notesGroup === id)
+          if (active === 'notes') fitPanel()
+        }
+        const initial =
+          categories.find((category) => category.hasAttribute('data-active'))?.dataset.notesCategory ?? categories[0]?.dataset.notesCategory
+        if (initial) select(initial)
+        for (const category of categories) {
+          const id = category.dataset.notesCategory
+          if (!id) continue
+          category.addEventListener('pointerenter', () => select(id), { signal })
+          category.addEventListener('focus', () => select(id), { signal })
+        }
+      }
+
       const focusFirst = (name?: string) =>
         contents
           .find((content) => content.dataset.navContent === name)

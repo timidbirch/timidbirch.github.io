@@ -1,0 +1,64 @@
+---
+import Layout from '~/layouts/Layout.astro'
+import EssayList from './EssayList.astro'
+import { getAllEssays } from '~/lib/data'
+import { ESSAY_COLUMNS } from '~/lib/essay-columns'
+import '~/styles/essays.css'
+
+interface Props {
+  en?: boolean
+}
+
+const { en = false } = Astro.props
+const prefix = en ? '/en' : ''
+const essays = await getAllEssays()
+const title = en ? 'Essays' : '随笔'
+const description = en
+  ? 'Longer reflections on markets, technology, and the way systems change.'
+  : '比手记更长的思考：市场、技术与制度如何彼此作用。'
+const count = (columnId: string) => essays.filter((essay) => essay.data.column === columnId).length
+---
+
+<Layout {title} {description}>
+  <section class="essays-index">
+    <header class="essays-header">
+      <p class="essays-kicker">{en ? 'Long form' : 'Essays'}</p>
+      <h1 class="paper-title">{title}</h1>
+      <p class="essays-intro">{description}</p>
+    </header>
+
+    <section class="essays-section" aria-labelledby="essays-columns-title">
+      <div class="essays-section-heading">
+        <h2 id="essays-columns-title">{en ? 'Columns' : '专栏'}</h2>
+        <span>{String(ESSAY_COLUMNS.length).padStart(2, '0')}</span>
+      </div>
+      <div class="essays-grid">
+        {
+          ESSAY_COLUMNS.map((column, index) => (
+            <a class="essay-column-card" href={`${prefix}/essays/column/${column.id}`}>
+              <span class="essay-column-index" aria-hidden="true">
+                {String(index + 1).padStart(2, '0')}
+              </span>
+              <div>
+                <h3>{en ? column.nameEn : column.name}</h3>
+                <p>{en ? column.descriptionEn : column.description}</p>
+                <small>
+                  {column.period} · {count(column.id)} {en ? (count(column.id) === 1 ? 'essay' : 'essays') : '篇随笔'}
+                </small>
+              </div>
+              <span aria-hidden="true">↗</span>
+            </a>
+          ))
+        }
+      </div>
+    </section>
+
+    <section class="essays-section" aria-labelledby="essays-recent-title">
+      <div class="essays-section-heading">
+        <h2 id="essays-recent-title">{en ? 'Recent essays' : '最近随笔'}</h2>
+        <span>{en ? 'Chronological' : '按时间'}</span>
+      </div>
+      <EssayList {essays} {en} />
+    </section>
+  </section>
+</Layout>

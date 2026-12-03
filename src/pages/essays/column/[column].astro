@@ -1,0 +1,12 @@
+---
+import EssaysColumn from '~/components/essays/EssaysColumn.astro'
+import { ESSAY_COLUMNS } from '~/lib/essay-columns'
+
+export async function getStaticPaths() {
+  return ESSAY_COLUMNS.map((column) => ({ params: { column: column.id }, props: { columnId: column.id } }))
+}
+
+const { columnId } = Astro.props
+---
+
+<EssaysColumn {columnId} />

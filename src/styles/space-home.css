@@ -405,3 +405,44 @@ html.reveal-pending [data-reveal] {
     filter: none !important;
   }
 }
+
+.home-note {
+  margin-top: 28px;
+  padding-top: 24px;
+  border-top: 1px solid var(--home-line);
+}
+.home-note .home-section-heading {
+  margin-bottom: 14px;
+}
+.home-note-link > span {
+  color: var(--home-soft);
+  font: 400 var(--type-label) / 1.5 var(--home-sans);
+  letter-spacing: 0.03em;
+}
+.home-note-link h3 {
+  margin-top: 7px;
+  color: var(--home-ink);
+  font: 500 var(--type-copy-lg) / 1.5 var(--home-serif);
+  transition: color var(--space-hover-duration) ease;
+}
+.home-note-link p {
+  display: -webkit-box;
+  overflow: hidden;
+  margin-top: 6px;
+  color: var(--home-soft);
+  font: 400 var(--type-copy-sm) / 1.7 var(--home-sans);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.home-note-link:is(:hover, :focus-visible) h3 {
+  color: var(--home-accent);
+}
+
+.home-essay {
+  margin-top: 28px;
+  padding-top: 24px;
+  border-top: 1px solid var(--home-line);
+}
+.home-essay .home-section-heading {
+  margin-bottom: 14px;
+}

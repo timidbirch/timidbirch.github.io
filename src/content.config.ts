@@ -55,19 +55,27 @@ const projects = defineCollection({
       sectionsEn: z.array(z.object({ heading: z.string(), body: z.array(z.string()) })).default([]),
       githubUrl: z.string().optional(),
       website: z.string().optional(),
-      references: z.array(z.object({
-        label: z.string(),
-        labelEn: z.string(),
-        url: z.url(),
-      })).default([]),
+      references: z
+        .array(
+          z.object({
+            label: z.string(),
+            labelEn: z.string(),
+            url: z.url(),
+          })
+        )
+        .default([]),
       type: z.string().default('image'),
       cover: image().optional(),
       icon: image().optional(),
-      gallery: z.array(z.object({
-        image: image(),
-        caption: z.string(),
-        captionEn: z.string(),
-      })).default([]),
+      gallery: z
+        .array(
+          z.object({
+            image: image(),
+            caption: z.string(),
+            captionEn: z.string(),
+          })
+        )
+        .default([]),
       imageClass: z.string().optional(),
       star: z.number().optional(),
       fork: z.number().optional(),
@@ -97,4 +105,43 @@ const experiences = defineCollection({
   }),
 })
 
-export const collections = { posts, projects, experiences }
+const notes = defineCollection({
+  loader: glob({
+    pattern: '**/*.{md,mdx}',
+    base: './src/content/notes',
+  }),
+  schema: z.object({
+    title: z.string(),
+    titleEn: z.string().optional(),
+    summary: z.string(),
+    summaryEn: z.string().optional(),
+    pubDate: z.date(),
+    column: z.string().default('hk-master'),
+    tags: z.array(z.string()).default([]),
+    language: z.enum(['zh', 'en']).default('zh'),
+    mood: z.string().optional(),
+    weather: z.string().optional(),
+    location: z.string().optional(),
+    draft: z.boolean().default(false),
+  }),
+})
+
+const essays = defineCollection({
+  loader: glob({
+    pattern: '**/*.{md,mdx}',
+    base: './src/content/essays',
+  }),
+  schema: z.object({
+    title: z.string(),
+    titleEn: z.string().optional(),
+    summary: z.string(),
+    summaryEn: z.string().optional(),
+    pubDate: z.date(),
+    column: z.string().default('market-cycles'),
+    tags: z.array(z.string()).default([]),
+    language: z.enum(['zh', 'en']).default('zh'),
+    draft: z.boolean().default(false),
+  }),
+})
+
+export const collections = { posts, projects, experiences, notes, essays }

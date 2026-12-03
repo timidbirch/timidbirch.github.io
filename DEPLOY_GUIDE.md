@@ -48,6 +48,14 @@
 
     从这里写正文。
 
+### 写手记
+
+在 `src/content/notes/` 新建 Markdown 文件，文件名对应 `/notes/<slug>`。用 `column` 指定专栏，例如 `hk-master`。新增专栏改 `src/lib/note-columns.ts`。更多字段和路由见 [手记与专栏指南](NOTES_GUIDE.md)。
+
+### 写随笔
+
+在 `src/content/essays/` 新建 Markdown 文件，文件名对应 `/essays/<slug>`。用 `column` 指定专栏，例如 `market-cycles`。正文用 `##` 分章节，详情页会自动生成目录。更多字段和路由见 [随笔与专栏指南](ESSAYS_GUIDE.md)。
+
 ### 修改页面
 
 | 要改的地方 | 文件 |
@@ -57,6 +65,8 @@
 | 顶部导航、页脚 | `src/layouts/Header.astro`、`src/layouts/Footer.astro` |
 | 关于页 | `src/pages/about.astro`、`src/pages/en/about.astro` |
 | 项目介绍 | `src/content/projects/<项目名>/index.mdx` |
+| 手记与专栏 | `src/content/notes/`、`src/lib/note-columns.ts` |
+| 随笔与专栏 | `src/content/essays/`、`src/lib/essay-columns.ts` |
 
 ## 3. 本地预览
 
