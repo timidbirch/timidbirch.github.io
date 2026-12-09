@@ -762,3 +762,47 @@ html[lang='zh-CN'] :is(.notes-intro, .essays-intro, .paper-intro, .note-summary,
   font-weight: 500;
   font-synthesis: none;
 }
+
+/* Chinese blog archive: show all categories and tags without orphaned last chips. */
+@media (max-width: 680px) {
+  [data-blog] .archive-chapters {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px 8px;
+  }
+  [data-blog] .archive-chapters > :first-child {
+    grid-column: 1 / -1;
+  }
+  [data-blog] .paper-chips:not(.archive-chapters) {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+  }
+  [data-blog] .archive-chapters > *,
+  [data-blog] .paper-chips:not(.archive-chapters) > * {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 0;
+    text-align: center;
+  }
+  [data-blog] .paper-row-top {
+    flex-wrap: wrap;
+    gap: 4px 12px;
+  }
+}
+html[lang='zh-CN'] [data-blog] :is(.paper-row h2, .paper-row p) {
+  word-break: auto-phrase;
+  text-wrap: pretty;
+}
+
+/* Allow long Chinese titles inside the mega menus to use two lines on phones. */
+@media (max-width: 680px) {
+  .space-dropdown .notes-menu .notes-menu-note span {
+    display: -webkit-box;
+    overflow: hidden;
+    white-space: normal;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+}
