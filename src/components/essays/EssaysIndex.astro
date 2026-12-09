@@ -13,16 +13,14 @@ const { en = false } = Astro.props
 const prefix = en ? '/en' : ''
 const essays = await getAllEssays()
 const title = en ? 'Essays' : '随笔'
-const description = en
-  ? 'Longer reflections on markets, technology, and the way systems change.'
-  : '比手记更长的思考：市场、技术与制度如何彼此作用。'
+const description = en ? 'Longer reflections on markets, technology, and the way systems change.' : '比手记更长的思考：市场、技术与制度。'
 const count = (columnId: string) => essays.filter((essay) => essay.data.column === columnId).length
 ---
 
 <Layout {title} {description}>
   <section class="essays-index">
     <header class="essays-header">
-      <p class="essays-kicker">{en ? 'Long form' : 'Essays'}</p>
+      <p class="essays-kicker">{en ? 'Long form' : '长文'}</p>
       <h1 class="paper-title">{title}</h1>
       <p class="essays-intro">{description}</p>
     </header>

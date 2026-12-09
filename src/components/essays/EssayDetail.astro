@@ -37,14 +37,24 @@ const essayTitle = (item: typeof essay) => (en ? (item.data.titleEn ?? item.data
     <header class="essay-header">
       <h1>{title}</h1>
       <div class="essay-meta">
-        <time datetime={data.pubDate.toISOString()}>{date}</time>
-        <a href={`${prefix}/essays/column/${column.id}`}>{columnName}</a>
-        <span>
-          {minutes}
-          {en ? 'min read' : '分钟'}
+        <span class="essay-meta-primary">
+          <time datetime={data.pubDate.toISOString()}>{date}</time>
+          <a href={`${prefix}/essays/column/${column.id}`}>{columnName}</a>
+          <span>
+            {minutes}
+            {en ? 'min read' : '分钟'}
+          </span>
+          {en && data.language === 'zh' && <span>{'Written in Chinese'}</span>}
         </span>
-        {en && data.language === 'zh' && <span>{'Written in Chinese'}</span>}
-        {data.tags.map((tag) => <span>{tag}</span>)}
+        {
+          data.tags.length > 0 && (
+            <span class="essay-tags">
+              {data.tags.map((tag) => (
+                <span>{tag}</span>
+              ))}
+            </span>
+          )
+        }
       </div>
       <p class="essay-summary" lang={language}>{summary}</p>
     </header>

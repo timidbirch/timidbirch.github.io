@@ -13,14 +13,14 @@ const { en = false } = Astro.props
 const prefix = en ? '/en' : ''
 const notes = await getAllNotes()
 const title = en ? 'Notes' : '手记'
-const description = en ? 'Short notes on courses, city life, and what I’m learning.' : '比文章更短、更即时的记录：课程、城市、阅读与生活。'
+const description = en ? 'Short notes on courses, city life, and what I’m learning.' : '比文章更短、更即时的记录：课程、城市与生活。'
 const count = (columnId: string) => notes.filter((note) => note.data.column === columnId).length
 ---
 
 <Layout {title} {description}>
   <section class="notes-index">
     <header class="notes-header">
-      <p class="notes-kicker">{en ? 'Field notes' : 'Notes'}</p>
+      <p class="notes-kicker">{en ? 'Field notes' : '札记'}</p>
       <h1 class="paper-title">{title}</h1>
       <p class="notes-intro">{description}</p>
     </header>

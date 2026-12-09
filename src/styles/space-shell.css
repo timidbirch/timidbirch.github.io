@@ -576,6 +576,10 @@ body.personal-space {
   padding-inline: 4px;
 }
 
+html[lang='zh-CN'] :is(.notes-intro, .essays-intro, .paper-intro, .note-summary, .essay-summary, .reading-summary) {
+  word-break: auto-phrase;
+  text-wrap: pretty;
+}
 :is(.paper-list, .photo-archive, .legacy-content) {
   width: min(100%, 850px);
   margin-inline: auto;

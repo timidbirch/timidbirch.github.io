@@ -233,12 +233,24 @@
 .essay-meta {
   display: flex;
   flex-wrap: wrap;
+  align-items: baseline;
   gap: 6px 16px;
   margin-top: 16px;
   color: var(--soft-ink);
   font: 400 var(--type-label) / 1.6 var(--font-sans);
   font-variant-numeric: tabular-nums;
   letter-spacing: 0.03em;
+}
+.essay-meta-primary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 16px;
+}
+.essay-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
 }
 .essay-meta a {
   color: var(--signal);
