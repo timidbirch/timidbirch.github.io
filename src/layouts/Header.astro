@@ -2,10 +2,10 @@
 import { SITE } from '~/config'
 import Avatar from '~/components/space/Avatar.astro'
 import ThemeToggle from '~/components/theme/ThemeToggle'
-import { BLOG_CATEGORIES } from '~/lib/blog-categories'
+import { BLOG_CATEGORIES, getBlogCategory } from '~/lib/blog-categories'
 import { NOTE_COLUMNS } from '~/lib/note-columns'
 import { ESSAY_COLUMNS } from '~/lib/essay-columns'
-import { getAllEssays, getAllNotes } from '~/lib/data'
+import { getAllEssays, getAllNotes, getAllPosts } from '~/lib/data'
 
 const path = Astro.url.pathname.replace(/\/$/, '') || '/'
 const en = path === '/en' || path.startsWith('/en/')
@@ -15,6 +15,7 @@ const localizedPath = path.replace(/^\/posts(?=\/|$)/, '/blog')
 const mirrored = /^\/(?:blog|notes|essays|projects|experience|about)(?:\/|$)/.test(localizedPath)
 const allNotes = await getAllNotes()
 const allEssays = await getAllEssays()
+const allPosts = await getAllPosts()
 const shortDate = (value: Date) => value.toISOString().slice(5, 10)
 const noteMatch = path.match(/^\/(?:en\/)?notes\/([^/]+)$/)
 const currentNote = noteMatch ? allNotes.find((note) => note.id === noteMatch[1]) : undefined
@@ -25,6 +26,16 @@ const currentNoteColumn =
 const notesByColumn = NOTE_COLUMNS.map((column) => ({
   ...column,
   notes: allNotes.filter((note) => note.data.column === column.id).slice(0, 5),
+}))
+const postMatch = path.match(/^\/(?:en\/)?blog\/([^/]+)$/)
+const currentPost = postMatch ? allPosts.find((post) => post.id === postMatch[1]) : undefined
+const currentPostCategory = currentPost?.data.category
+  ? getBlogCategory(currentPost.data.category).id
+  : (BLOG_CATEGORIES.find((category) => path.startsWith(`${prefix}/blog/category/${category.id}`))?.id ??
+    (allPosts[0] ? getBlogCategory(allPosts[0].data.category).id : BLOG_CATEGORIES[0]?.id))
+const postsByCategory = BLOG_CATEGORIES.map((category) => ({
+  ...category,
+  posts: allPosts.filter((post) => getBlogCategory(post.data.category).id === category.id).slice(0, 5),
 }))
 const essayMatch = path.match(/^\/(?:en\/)?essays\/([^/]+)$/)
 const currentEssay = essayMatch ? allEssays.find((essay) => essay.id === essayMatch[1]) : undefined
@@ -101,13 +112,52 @@ const moreCurrent = moreLinks.some((link) => link.path !== '/projects' && curren
       </div>
       <div class="space-dropdown" data-nav-panel>
         <div class="space-dropdown-content" id="site-nav-posts" data-nav-content="posts" inert>
-          {
-            BLOG_CATEGORIES.map((category) => (
-              <a href={`${prefix}/blog/category/${category.id}`} aria-current={current(`${prefix}/blog/category/${category.id}`)}>
-                {en ? category.nameEn : category.name}
-              </a>
-            ))
-          }
+          <div class="notes-menu">
+            <div class="notes-menu-categories">
+              <p class="notes-menu-eyebrow">{en ? 'Categories' : '栏目'}</p>
+              {
+                postsByCategory.map((category) => (
+                  <a
+                    class="notes-menu-category"
+                    href={`${prefix}/blog/category/${category.id}`}
+                    data-mega-category={category.id}
+                    data-active={category.id === currentPostCategory ? '' : undefined}
+                    aria-current={current(`${prefix}/blog/category/${category.id}`)}
+                  >
+                    <span class="notes-menu-dot" aria-hidden="true" />
+                    {en ? category.nameEn : category.name}
+                  </a>
+                ))
+              }
+            </div>
+            <div class="notes-menu-notes">
+              <p class="notes-menu-eyebrow">{en ? 'Recent posts' : '近期文章'}</p>
+              {
+                postsByCategory.map((category) => (
+                  <div
+                    class="notes-menu-group"
+                    data-mega-group={category.id}
+                    data-active={category.id === currentPostCategory ? '' : undefined}
+                  >
+                    {category.posts.length ? (
+                      category.posts.map((post) => (
+                        <a class="notes-menu-note" href={`${prefix}/blog/${post.id}`}>
+                          <time datetime={post.data.pubDate.toISOString()}>{shortDate(post.data.pubDate)}</time>
+                          <span lang={post.data.language === 'zh' ? 'zh-CN' : 'en'}>{post.data.title}</span>
+                        </a>
+                      ))
+                    ) : (
+                      <p class="notes-menu-empty">{en ? 'No posts yet.' : '这个栏目还没有文章。'}</p>
+                    )}
+                  </div>
+                ))
+              }
+            </div>
+          </div>
+          <div class="notes-menu-footer">
+            <a href={prefix + '/blog'}>{en ? 'All posts →' : '查看全部文章 →'}</a>
+            <a href={prefix + '/blog#blog-categories'}>{en ? 'All categories →' : '全部栏目 →'}</a>
+          </div>
         </div>
         <div class="space-dropdown-content" id="site-nav-notes" data-nav-content="notes" inert>
           <div class="notes-menu">
@@ -258,7 +308,7 @@ const moreCurrent = moreLinks.some((link) => link.path !== '/projects' && curren
         if (!content || !trigger || !inner) return
 
         const innerRect = inner.getBoundingClientRect()
-        const targetWidth = Math.min(name === 'notes' || name === 'essays' ? 560 : 340, innerRect.width - 16)
+        const targetWidth = Math.min(name === 'notes' || name === 'essays' || name === 'posts' ? 560 : 340, innerRect.width - 16)
         panel.style.width = `${Math.round(targetWidth)}px`
 
         const anchor = trigger.closest<HTMLElement>('[data-nav-group]') ?? trigger
@@ -333,6 +383,7 @@ const moreCurrent = moreLinks.some((link) => link.path !== '/projects' && curren
           category.addEventListener('focus', () => select(id), { signal })
         }
       }
+      setupMega('posts')
       setupMega('notes')
       setupMega('essays')
 

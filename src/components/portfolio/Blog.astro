@@ -25,7 +25,7 @@ const tags = [...new Set(posts.flatMap((post) => post.data.tags || []))].sort()
 <Layout {title} {description}>
   <section class="paper-list" data-blog>
     <h1 class="paper-title">{title}</h1><p class="paper-intro">{description}</p>
-    <nav class="paper-chips archive-chapters" aria-label={en ? 'Post categories' : '文章分类'}>
+    <nav id="blog-categories" class="paper-chips archive-chapters" aria-label={en ? 'Post categories' : '文章分类'}>
       <a href={prefix + '/blog'} aria-current={!categoryId ? 'page' : undefined}>{en ? 'All posts' : '全部文章'}</a>
       {
         BLOG_CATEGORIES.map((category) => (
