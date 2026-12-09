@@ -27,7 +27,7 @@ const count = (columnId: string) => essays.filter((essay) => essay.data.column =
       <p class="essays-intro">{description}</p>
     </header>
 
-    <section class="essays-section" aria-labelledby="essays-columns-title">
+    <section class="essays-section" id="essays-columns" aria-labelledby="essays-columns-title">
       <div class="essays-section-heading">
         <h2 id="essays-columns-title">{en ? 'Columns' : '专栏'}</h2>
         <span>{String(ESSAY_COLUMNS.length).padStart(2, '0')}</span>

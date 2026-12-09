@@ -5,7 +5,7 @@ import ThemeToggle from '~/components/theme/ThemeToggle'
 import { BLOG_CATEGORIES } from '~/lib/blog-categories'
 import { NOTE_COLUMNS } from '~/lib/note-columns'
 import { ESSAY_COLUMNS } from '~/lib/essay-columns'
-import { getAllNotes } from '~/lib/data'
+import { getAllEssays, getAllNotes } from '~/lib/data'
 
 const path = Astro.url.pathname.replace(/\/$/, '') || '/'
 const en = path === '/en' || path.startsWith('/en/')
@@ -14,7 +14,8 @@ const home = prefix || '/'
 const localizedPath = path.replace(/^\/posts(?=\/|$)/, '/blog')
 const mirrored = /^\/(?:blog|notes|essays|projects|experience|about)(?:\/|$)/.test(localizedPath)
 const allNotes = await getAllNotes()
-const noteDate = (value: Date) => value.toISOString().slice(5, 10)
+const allEssays = await getAllEssays()
+const shortDate = (value: Date) => value.toISOString().slice(5, 10)
 const noteMatch = path.match(/^\/(?:en\/)?notes\/([^/]+)$/)
 const currentNote = noteMatch ? allNotes.find((note) => note.id === noteMatch[1]) : undefined
 const currentNoteColumn =
@@ -24,6 +25,16 @@ const currentNoteColumn =
 const notesByColumn = NOTE_COLUMNS.map((column) => ({
   ...column,
   notes: allNotes.filter((note) => note.data.column === column.id).slice(0, 5),
+}))
+const essayMatch = path.match(/^\/(?:en\/)?essays\/([^/]+)$/)
+const currentEssay = essayMatch ? allEssays.find((essay) => essay.id === essayMatch[1]) : undefined
+const currentEssayColumn =
+  currentEssay?.data.column ??
+  ESSAY_COLUMNS.find((column) => path.startsWith(`${prefix}/essays/column/${column.id}`))?.id ??
+  ESSAY_COLUMNS[0]?.id
+const essaysByColumn = ESSAY_COLUMNS.map((column) => ({
+  ...column,
+  essays: allEssays.filter((essay) => essay.data.column === column.id).slice(0, 5),
 }))
 const languageHref = en ? path.replace(/^\/en(?=\/|$)/, '') || '/' : mirrored ? `/en${localizedPath}` : '/en'
 const moreLinks = [
@@ -107,7 +118,7 @@ const moreCurrent = moreLinks.some((link) => link.path !== '/projects' && curren
                   <a
                     class="notes-menu-category"
                     href={`${prefix}/notes/column/${column.id}`}
-                    data-notes-category={column.id}
+                    data-mega-category={column.id}
                     data-active={column.id === currentNoteColumn ? '' : undefined}
                     aria-current={current(`${prefix}/notes/column/${column.id}`)}
                   >
@@ -121,11 +132,11 @@ const moreCurrent = moreLinks.some((link) => link.path !== '/projects' && curren
               <p class="notes-menu-eyebrow">{en ? 'Recent notes' : '近期手记'}</p>
               {
                 notesByColumn.map((column) => (
-                  <div class="notes-menu-group" data-notes-group={column.id} data-active={column.id === currentNoteColumn ? '' : undefined}>
+                  <div class="notes-menu-group" data-mega-group={column.id} data-active={column.id === currentNoteColumn ? '' : undefined}>
                     {column.notes.length ? (
                       column.notes.map((note) => (
                         <a class="notes-menu-note" href={`${prefix}/notes/${note.id}`}>
-                          <time datetime={note.data.pubDate.toISOString()}>{noteDate(note.data.pubDate)}</time>
+                          <time datetime={note.data.pubDate.toISOString()}>{shortDate(note.data.pubDate)}</time>
                           <span lang={note.data.language === 'zh' ? 'zh-CN' : 'en'}>
                             {en ? (note.data.titleEn ?? note.data.title) : note.data.title}
                           </span>
@@ -145,14 +156,50 @@ const moreCurrent = moreLinks.some((link) => link.path !== '/projects' && curren
           </div>
         </div>
         <div class="space-dropdown-content" id="site-nav-essays" data-nav-content="essays" inert>
-          {
-            ESSAY_COLUMNS.map((column) => (
-              <a href={`${prefix}/essays/column/${column.id}`} aria-current={current(`${prefix}/essays/column/${column.id}`)}>
-                {en ? column.nameEn : column.name}
-                <small>{en ? column.descriptionEn : column.description}</small>
-              </a>
-            ))
-          }
+          <div class="notes-menu">
+            <div class="notes-menu-categories">
+              <p class="notes-menu-eyebrow">{en ? 'Columns' : '专栏'}</p>
+              {
+                essaysByColumn.map((column) => (
+                  <a
+                    class="notes-menu-category"
+                    href={`${prefix}/essays/column/${column.id}`}
+                    data-mega-category={column.id}
+                    data-active={column.id === currentEssayColumn ? '' : undefined}
+                    aria-current={current(`${prefix}/essays/column/${column.id}`)}
+                  >
+                    <span class="notes-menu-dot" aria-hidden="true" />
+                    {en ? column.nameEn : column.name}
+                  </a>
+                ))
+              }
+            </div>
+            <div class="notes-menu-notes">
+              <p class="notes-menu-eyebrow">{en ? 'Recent essays' : '近期随笔'}</p>
+              {
+                essaysByColumn.map((column) => (
+                  <div class="notes-menu-group" data-mega-group={column.id} data-active={column.id === currentEssayColumn ? '' : undefined}>
+                    {column.essays.length ? (
+                      column.essays.map((essay) => (
+                        <a class="notes-menu-note" href={`${prefix}/essays/${essay.id}`}>
+                          <time datetime={essay.data.pubDate.toISOString()}>{shortDate(essay.data.pubDate)}</time>
+                          <span lang={essay.data.language === 'zh' ? 'zh-CN' : 'en'}>
+                            {en ? (essay.data.titleEn ?? essay.data.title) : essay.data.title}
+                          </span>
+                        </a>
+                      ))
+                    ) : (
+                      <p class="notes-menu-empty">{en ? 'No essays yet.' : '这个专栏还没有随笔。'}</p>
+                    )}
+                  </div>
+                ))
+              }
+            </div>
+          </div>
+          <div class="notes-menu-footer">
+            <a href={prefix + '/essays'}>{en ? 'All essays →' : '查看全部随笔 →'}</a>
+            <a href={prefix + '/essays#essays-columns'}>{en ? 'All columns →' : '全部专栏 →'}</a>
+          </div>
         </div>
         <div class="space-dropdown-content" id="site-nav-more" data-nav-content="more" inert>
           {
@@ -211,7 +258,7 @@ const moreCurrent = moreLinks.some((link) => link.path !== '/projects' && curren
         if (!content || !trigger || !inner) return
 
         const innerRect = inner.getBoundingClientRect()
-        const targetWidth = Math.min(name === 'notes' ? 560 : 340, innerRect.width - 16)
+        const targetWidth = Math.min(name === 'notes' || name === 'essays' ? 560 : 340, innerRect.width - 16)
         panel.style.width = `${Math.round(targetWidth)}px`
 
         const anchor = trigger.closest<HTMLElement>('[data-nav-group]') ?? trigger
@@ -266,25 +313,28 @@ const moreCurrent = moreLinks.some((link) => link.path !== '/projects' && curren
           content.toggleAttribute('data-active', selected)
         }
       }
-      const notesContent = contentFor('notes')
-      if (notesContent) {
-        const categories = Array.from(notesContent.querySelectorAll<HTMLElement>('[data-notes-category]'))
-        const groups = Array.from(notesContent.querySelectorAll<HTMLElement>('[data-notes-group]'))
+      const setupMega = (name: string) => {
+        const content = contentFor(name)
+        if (!content) return
+        const categories = Array.from(content.querySelectorAll<HTMLElement>('[data-mega-category]'))
+        const groups = Array.from(content.querySelectorAll<HTMLElement>('[data-mega-group]'))
         const select = (id: string) => {
-          for (const category of categories) category.toggleAttribute('data-active', category.dataset.notesCategory === id)
-          for (const group of groups) group.toggleAttribute('data-active', group.dataset.notesGroup === id)
-          if (active === 'notes') fitPanel()
+          for (const category of categories) category.toggleAttribute('data-active', category.dataset.megaCategory === id)
+          for (const group of groups) group.toggleAttribute('data-active', group.dataset.megaGroup === id)
+          if (active === name) fitPanel()
         }
         const initial =
-          categories.find((category) => category.hasAttribute('data-active'))?.dataset.notesCategory ?? categories[0]?.dataset.notesCategory
+          categories.find((category) => category.hasAttribute('data-active'))?.dataset.megaCategory ?? categories[0]?.dataset.megaCategory
         if (initial) select(initial)
         for (const category of categories) {
-          const id = category.dataset.notesCategory
+          const id = category.dataset.megaCategory
           if (!id) continue
           category.addEventListener('pointerenter', () => select(id), { signal })
           category.addEventListener('focus', () => select(id), { signal })
         }
       }
+      setupMega('notes')
+      setupMega('essays')
 
       const focusFirst = (name?: string) =>
         contents
