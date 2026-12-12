@@ -12,7 +12,7 @@
 
 这个仓库是 [timidbirch.github.io](https://timidbirch.github.io) 的源码，用 Astro 构建，部署在 GitHub Pages。
 
-站点以中文为主，`/en` 下有一份英文镜像。内容分成几个部分：
+站点以中文为主，`/en` 提供英文界面，正文保留各自 `language` 声明的原文。内容分成几个部分：
 
 - `/blog` 文章：量化研究、项目复盘、技术笔记
 - `/notes` 手记：按专栏归档的短篇记录
